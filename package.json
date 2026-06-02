@@ -1,19 +1,40 @@
 {
   "name": "codercare",
   "version": "0.1.0",
-  "description": "A calm local TUI health assistant for programmers.",
+  "description": "A calm local TUI health assistant for programmers. 一个面向程序员的本地终端健康提醒工具。",
+  "keywords": [
+    "codercare",
+    "health",
+    "tui",
+    "cli",
+    "terminal",
+    "ink",
+    "break-reminder",
+    "typescript",
+    "程序员健康",
+    "久坐提醒",
+    "核心练习"
+  ],
   "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "bin": {
     "codercare": "./dist/cli.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
     "dev": "tsx src/cli.tsx",
     "start": "node dist/cli.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "commander": "^15.0.0",
