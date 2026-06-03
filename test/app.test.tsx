@@ -5,7 +5,7 @@ import React from 'react';
 import {afterEach, describe, expect, it} from 'vitest';
 import {cleanup, render} from 'ink-testing-library';
 import {cloneDefaultConfig} from '../src/defaults.js';
-import {App} from '../src/ui/App.js';
+import {App, terminalTitleForContext} from '../src/ui/App.js';
 import {getRuntimePaths} from '../src/storage/index.js';
 import {createInitialState, nowIso} from '../src/time.js';
 
@@ -81,7 +81,8 @@ describe('App immersive UI', () => {
     const state = createInitialState(config);
     const instance = render(<App mode="app" paths={paths} initialConfig={config} initialState={state} />);
 
-    expect(instance.lastFrame()).toContain('λ CoderCare');
+    expect(instance.lastFrame()).toContain('CoderCare');
+    expect(instance.lastFrame()).not.toContain('\u03bb');
     expect(instance.lastFrame()).toContain('while (focus) { breathe(); }');
     expect(instance.lastFrame()).toContain('/ 命令');
     expect(instance.lastFrame()).not.toContain('R 休息');
@@ -115,6 +116,17 @@ describe('App immersive UI', () => {
     expect(frame).not.toContain('放松\n');
 
     instance.unmount();
+  });
+
+  it('uses compact dynamic terminal titles', () => {
+    const config = cloneDefaultConfig();
+
+    expect(config.privacy.terminal_title).toBe('CoderCare');
+    expect(terminalTitleForContext({config, view: 'main', animationTick: 0})).toBe('CoderCare');
+    expect(terminalTitleForContext({config, view: 'core-running', corePhase: 'hold', animationTick: 0})).toBe('CoderCare [⠋]保持');
+    expect(terminalTitleForContext({config, view: 'core-running', corePhase: 'release', animationTick: 1})).toBe('CoderCare [⠙]放松');
+    expect(terminalTitleForContext({config, view: 'active-rest-running', animationTick: 2})).toBe('CoderCare [⠹]休息');
+    expect(terminalTitleForContext({config, view: 'settings', animationTick: 0})).toBe('CoderCare 设置');
   });
 });
 

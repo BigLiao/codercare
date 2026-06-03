@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Box, Text, useApp, useInput, useWindowSize} from 'ink';
 import stringWidth from 'string-width';
 import {cloneDefaultConfig} from '../defaults.js';
@@ -56,6 +56,13 @@ interface ActiveRestSession {
   endsAt: string;
 }
 
+interface TerminalTitleContext {
+  config: AppConfig;
+  view: View;
+  corePhase?: CorePhase | null;
+  animationTick: number;
+}
+
 type CommandAction = 'active-rest' | 'active-core' | 'pause' | 'resume' | 'settings' | 'help' | 'quit';
 
 interface CommandItem {
@@ -77,10 +84,27 @@ export function App({mode, paths, initialConfig, initialState, needsSetup = fals
   const [activeRestSession, setActiveRestSession] = useState<ActiveRestSession | null>(null);
 
   const language = config.general.language;
+  const terminalTitleBase = terminalTitlePrefix(config);
+  const latestTerminalTitleBase = useRef(terminalTitleBase);
 
   useEffect(() => {
-    process.stdout.write(`\u001B]0;${config.privacy.terminal_title}\u0007`);
-  }, [config.privacy.terminal_title]);
+    latestTerminalTitleBase.current = terminalTitleBase;
+  }, [terminalTitleBase]);
+
+  useEffect(() => {
+    setTerminalTitle(terminalTitleForContext({
+      config,
+      view,
+      corePhase: coreSession?.phase ?? null,
+      animationTick
+    }));
+  }, [animationTick, config, coreSession?.phase, view]);
+
+  useEffect(() => {
+    return () => {
+      setTerminalTitle(latestTerminalTitleBase.current);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -1211,6 +1235,87 @@ function loadingIcon(frame: number): string {
   return frames[frame % frames.length] ?? frames[0];
 }
 
+export function terminalTitleForContext({config, view, corePhase, animationTick}: TerminalTitleContext): string {
+  const language = config.general.language;
+  const prefix = terminalTitlePrefix(config);
+  const short = terminalTitleLabels(language);
+
+  switch (view) {
+    case 'command-palette':
+      return composeTerminalTitle(prefix, '/');
+    case 'setup':
+    case 'settings':
+      return composeTerminalTitle(prefix, short.settings);
+    case 'help':
+      return composeTerminalTitle(prefix, '?');
+    case 'pause-select':
+    case 'paused':
+    case 'core-paused':
+      return composeTerminalTitle(prefix, short.paused);
+    case 'sitting-reminder':
+      return composeTerminalTitle(prefix, short.stand);
+    case 'active-rest-running':
+      return composeTerminalTitle(prefix, `[${loadingIcon(animationTick)}]${short.rest}`);
+    case 'core-ready':
+      return composeTerminalTitle(prefix, short.core);
+    case 'core-running':
+      return composeTerminalTitle(prefix, `[${loadingIcon(animationTick)}]${t(language, corePhase ?? 'hold')}`);
+    case 'sitting-done':
+    case 'core-complete':
+      return composeTerminalTitle(prefix, short.done);
+    case 'sitting-snoozed':
+    case 'core-snoozed':
+      return composeTerminalTitle(prefix, short.snoozed);
+    case 'data-error':
+      return composeTerminalTitle(prefix, '!');
+    case 'main':
+    case 'reminder-hidden':
+    default:
+      return prefix;
+  }
+}
+
+function setTerminalTitle(title: string): void {
+  if (!process.stdout.isTTY) return;
+  process.stdout.write(`\u001B]0;${sanitizeTerminalTitle(title)}\u0007`);
+}
+
+function terminalTitlePrefix(config: AppConfig): string {
+  return sanitizeTerminalTitle(config.privacy.terminal_title) || 'CoderCare';
+}
+
+function composeTerminalTitle(prefix: string, status: string): string {
+  return sanitizeTerminalTitle(`${prefix} ${status}`);
+}
+
+function terminalTitleLabels(language: Language): {settings: string; paused: string; stand: string; rest: string; core: string; done: string; snoozed: string} {
+  if (language === 'zh-CN') {
+    return {
+      settings: '设置',
+      paused: '暂停',
+      stand: '起身',
+      rest: '休息',
+      core: '锻炼',
+      done: '完成',
+      snoozed: '稍后'
+    };
+  }
+
+  return {
+    settings: 'Settings',
+    paused: 'Paused',
+    stand: 'Stand',
+    rest: 'Rest',
+    core: 'Core',
+    done: 'Done',
+    snoozed: 'Snoozed'
+  };
+}
+
+function sanitizeTerminalTitle(value: string): string {
+  return value.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
 function timedProgress(startedAt: Date, endsAt: Date, now: Date): {completed: number; total: number; percent: number; remaining: number} {
   const total = Math.max(1, Math.ceil((endsAt.getTime() - startedAt.getTime()) / 1000));
   const remaining = secondsUntil(endsAt, now);
@@ -1247,7 +1352,7 @@ function coreOverallProgress(
 }
 
 function topRule(width: number): string {
-  return fillLine('λ CoderCare', `${formatClock(new Date())} local`, width);
+  return fillLine('CoderCare', `${formatClock(new Date())} local`, width);
 }
 
 function bottomRule(width: number): string {

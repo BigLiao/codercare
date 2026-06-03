@@ -29,4 +29,24 @@ describe('config normalization', () => {
 
     expect(config.general.language).toBe('en-US');
   });
+
+  it('keeps the CoderCare terminal title', () => {
+    const config = normalizeConfig({
+      privacy: {
+        terminal_title: 'CoderCare'
+      }
+    });
+
+    expect(config.privacy.terminal_title).toBe('CoderCare');
+  });
+
+  it('keeps custom terminal titles', () => {
+    const config = normalizeConfig({
+      privacy: {
+        terminal_title: 'cc'
+      }
+    });
+
+    expect(config.privacy.terminal_title).toBe('cc');
+  });
 });

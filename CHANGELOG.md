@@ -12,6 +12,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 终端 tab/window 标题改为短状态策略，默认使用 `CoderCare` 文本作为前缀。
+
 ## [0.1.0] - 2026-06-02
 
 ### Added
