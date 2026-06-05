@@ -83,10 +83,12 @@ describe('App immersive UI', () => {
 
     expect(instance.lastFrame()).toContain('CoderCare');
     expect(instance.lastFrame()).not.toContain('\u03bb');
-    expect(instance.lastFrame()).toContain('while (focus) { breathe(); }');
-    expect(instance.lastFrame()).toContain('/ 命令');
-    expect(instance.lastFrame()).not.toContain('R 休息');
-    expect(instance.lastFrame()).not.toContain('E 锻炼');
+    expect(instance.lastFrame()).not.toContain('while (focus)');
+    expect(instance.lastFrame()).not.toContain(' local');
+    expect(instance.lastFrame()).toContain('/ \u547d\u4ee4');
+    expect(instance.lastFrame()).not.toContain('R \u4f11\u606f');
+    expect(instance.lastFrame()).not.toContain('E \u953b\u70bc');
+    expect((instance.lastFrame()?.match(/CoderCare/g) ?? []).length).toBe(1);
 
     instance.unmount();
   });

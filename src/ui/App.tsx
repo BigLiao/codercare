@@ -591,18 +591,16 @@ function MainScreen({config, state, now}: {config: AppConfig; state: AppState; n
 
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text>{t(language, 'steady')}</Text>
       <Text>{t(language, 'workSummary', {worked: formatDurationMinutes(worked, language), next: formatDurationMinutes(nextSitting, language)})}</Text>
       <Spacer />
-      <Text>{t(language, 'next')}</Text>
-      <Text>  {t(language, 'standUp')}        {formatNext(language, nextSitting)}</Text>
-      <Text>  {t(language, 'coreExercise')}        {formatClock(state.nextCoreReminderAt)}</Text>
+      <Text bold>{t(language, 'next')}</Text>
+      <Row label={t(language, 'standUp')} value={formatNext(language, nextSitting)} />
+      <Row label={t(language, 'coreExercise')} value={formatClock(state.nextCoreReminderAt)} />
       <Spacer />
-      <Text>{t(language, 'today')}</Text>
-      <Text>  {t(language, 'breaks')}        {state.sittingDoneCount}</Text>
-      <Text>  {t(language, 'coreProgress')}        {state.coreDoneSets} / {config.core.sets_per_day} {language === 'zh-CN' ? '组' : 'sets'}</Text>
+      <Text bold>{t(language, 'today')}</Text>
+      <Row label={t(language, 'breaks')} value={String(state.sittingDoneCount)} />
+      <Row label={t(language, 'coreProgress')} value={`${state.coreDoneSets} / ${config.core.sets_per_day} ${language === 'zh-CN' ? '组' : 'sets'}`} />
       <Spacer />
       <Footer items={[t(language, 'slashCommands')]} />
     </Screen>
@@ -612,9 +610,7 @@ function MainScreen({config, state, now}: {config: AppConfig; state: AppState; n
 function CommandPaletteScreen({language, items, selected}: {language: Language; items: CommandItem[]; selected: number}): React.ReactElement {
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
-      <Text bold color="cyan">{t(language, 'commandPalette')}</Text>
+      <Text bold>{t(language, 'commandPalette')}</Text>
       <Spacer />
       {items.map((item, index) => (
         <Text key={item.action} color={index === selected ? 'cyan' : undefined}>
@@ -631,16 +627,14 @@ function SittingReminderScreen({config, state, now}: {config: AppConfig; state: 
   const language = config.general.language;
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
-      <Text bold color="yellow">{t(language, 'sittingTitle')}</Text>
+      <Text bold>{t(language, 'sittingTitle')}</Text>
       <Spacer />
       <Text>{t(language, 'sittingBody', {
         worked: formatDurationMinutes(minutesSince(state.workSessionStartedAt, now), language),
         breakLength: formatDurationMinutes(Math.round(config.sitting.break_seconds / 60), language)
       })}</Text>
       <Spacer />
-      <Text>{t(language, 'canDo')}</Text>
+      <Text dimColor>{t(language, 'canDo')}</Text>
       <Text>  {t(language, 'actionWalk')}</Text>
       <Text>  {t(language, 'actionNeck')}</Text>
       <Text>  {t(language, 'actionEyes')}</Text>
@@ -657,13 +651,12 @@ function ActiveRestScreen({config, session, now, animationTick}: {config: AppCon
 
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold color="green">{spinner} {t(language, 'activeRestRunning')}</Text>
       <Spacer />
-      <Text>{t(language, 'activeRestProgress')}</Text>
-      <Text>{progressBar(progress.completed, progress.total, 24)}  {progress.percent}%</Text>
+      <Text dimColor>{t(language, 'activeRestProgress')}</Text>
+      <Text>{progressBar(progress.completed, progress.total)}  {progress.percent}%</Text>
       <Text dimColor>{t(language, 'restRemaining', {seconds: progress.remaining})}</Text>
+      <Spacer />
       <Text dimColor>{t(language, 'activeRestHint')}</Text>
       <Spacer />
       <Footer items={[t(language, 'enterCompleted'), t(language, 'escBack'), t(language, 'qQuit')]} />
@@ -678,13 +671,11 @@ function CoreReadyScreen({config}: {config: AppConfig}): React.ReactElement {
 
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold>{t(language, 'coreReady')}</Text>
       <Spacer />
       <Text>{t(language, 'rounds', {rounds: config.core.reps_per_set})}</Text>
-      <Text>{t(language, 'rhythm', {hold: config.core.hold_seconds, release: config.core.release_seconds})}</Text>
-      <Text>{t(language, 'estimated', {minutes: formatDurationMinutes(estimatedMinutes, language)})}</Text>
+      <Text dimColor>{t(language, 'rhythm', {hold: config.core.hold_seconds, release: config.core.release_seconds})}</Text>
+      <Text dimColor>{t(language, 'estimated', {minutes: formatDurationMinutes(estimatedMinutes, language)})}</Text>
       <Spacer />
       <Footer items={[t(language, 'spaceStart'), t(language, 'sSnooze'), t(language, 'escHide'), t(language, 'qQuit')]} />
     </Screen>
@@ -696,16 +687,15 @@ function CoreRunningScreen({config, session, now, animationTick}: {config: AppCo
   const progress = coreOverallProgress(config, session, now);
 
   return (
-    <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
-      <Text bold color="cyan">{t(language, 'coreRunning')}</Text>
+    <Screen status={t(language, session.phase)}>
+      <Text bold>{t(language, 'coreRunning')}</Text>
       <CoreLoadingActionLine language={language} phase={session.phase} animationTick={animationTick} />
       <Spacer />
       <Text>{t(language, 'roundOf', {round: session.round, total: config.core.reps_per_set})}</Text>
       <Spacer />
-      <Text>{t(language, 'trainingProgress')}</Text>
-      <Text>{progressBar(progress.completed, progress.total, 24)}  {progress.percent}%</Text>
+      <Text dimColor>{t(language, 'trainingProgress')}</Text>
+      <Text>{progressBar(progress.completed, progress.total)}  {progress.percent}%</Text>
+      <Spacer />
       <Text dimColor>{t(language, 'breatheLine')}</Text>
       <Spacer />
       <Footer items={[t(language, 'spacePause'), t(language, 'enterComplete'), t(language, 'sSnooze'), t(language, 'escHide')]} />
@@ -718,16 +708,14 @@ function CorePausedScreen({config, session}: {config: AppConfig; session: CoreSe
   const remaining = session.pausedRemainingSeconds ?? 0;
   const progress = coreOverallProgress(config, session, new Date(session.phaseStartedAt), remaining);
   return (
-    <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
+    <Screen status={t(language, 'paused')}>
       <Text bold>{t(language, 'paused')}</Text>
       <Spacer />
       <Text>{t(language, 'roundOf', {round: session.round, total: config.core.reps_per_set})}</Text>
       <CoreActionLine language={language} phase={session.phase} />
       <Spacer />
-      <Text>{t(language, 'trainingProgress')}</Text>
-      <Text>{progressBar(progress.completed, progress.total, 24)}  {progress.percent}%</Text>
+      <Text dimColor>{t(language, 'trainingProgress')}</Text>
+      <Text>{progressBar(progress.completed, progress.total)}  {progress.percent}%</Text>
       <Text dimColor>{t(language, 'seconds', {seconds: remaining})}</Text>
       <Spacer />
       <Footer items={[t(language, 'spaceResume'), t(language, 'enterComplete'), t(language, 'sSnooze'), t(language, 'escHide')]} />
@@ -746,7 +734,8 @@ function CoreLoadingActionLine({language, phase, animationTick}: {language: Lang
 function CoreActionLine({language, phase}: {language: Language; phase: CorePhase}): React.ReactElement {
   return (
     <Text>
-      {t(language, 'currentAction')}        <Text bold color={phase === 'hold' ? 'yellow' : 'green'}>{t(language, phase)}</Text>
+      <Text dimColor>{t(language, 'currentAction')}  </Text>
+      <Text bold color={phase === 'hold' ? 'yellow' : 'green'}>{t(language, phase)}</Text>
     </Text>
   );
 }
@@ -755,12 +744,10 @@ function CoreCompleteScreen({config, state}: {config: AppConfig; state: AppState
   const language = config.general.language;
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold color="green">{t(language, 'coreRecorded')}</Text>
       <Spacer />
       <Text>{t(language, 'todayCoreProgress', {done: state.coreDoneSets, total: config.core.sets_per_day})}</Text>
-      <Text>{t(language, 'nextSetTomorrow')}</Text>
+      <Text dimColor>{t(language, 'nextSetTomorrow')}</Text>
       <Spacer />
       <Footer items={[t(language, 'enterReturn')]} />
     </Screen>
@@ -772,13 +759,13 @@ function PauseSelectScreen({config, selected, now}: {config: AppConfig; selected
   const options = pauseOptions(config, now);
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold>{t(language, 'pauseReminders')}</Text>
       <Spacer />
-      <Text>{t(language, 'choosePause')}</Text>
+      <Text dimColor>{t(language, 'choosePause')}</Text>
       {options.map((option, index) => (
-        <Text key={option.labelKey}>  {index === selected ? '›' : ' '} {t(language, option.labelKey)}</Text>
+        <Text key={option.labelKey} color={index === selected ? 'cyan' : undefined}>
+          {index === selected ? '›' : ' '} {t(language, option.labelKey)}
+        </Text>
       ))}
       <Spacer />
       <Footer items={[t(language, 'enterConfirm'), t(language, 'arrowsSelect'), t(language, 'escBack'), t(language, 'qQuit')]} />
@@ -789,16 +776,15 @@ function PauseSelectScreen({config, selected, now}: {config: AppConfig; selected
 function PausedScreen({config, state}: {config: AppConfig; state: AppState}): React.ReactElement {
   const language = config.general.language;
   const resume = state.pausedUntil ? formatClock(state.pausedUntil) : '';
+  const afterText = language === 'zh-CN' ? `${resume} 后` : `after ${resume}`;
   return (
-    <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
+    <Screen status={t(language, 'paused')}>
       <Text bold>{t(language, 'remindersPaused')}</Text>
-      <Text>{t(language, 'resumeAt', {time: resume})}</Text>
+      <Text dimColor>{t(language, 'resumeAt', {time: resume})}</Text>
       <Spacer />
-      <Text>{t(language, 'next')}</Text>
-      <Text>  {t(language, 'standUp')}        {language === 'zh-CN' ? `${resume} 后` : `after ${resume}`}</Text>
-      <Text>  {t(language, 'coreExercise')}        {language === 'zh-CN' ? `${resume} 后` : `after ${resume}`}</Text>
+      <Text bold>{t(language, 'next')}</Text>
+      <Row label={t(language, 'standUp')} value={afterText} />
+      <Row label={t(language, 'coreExercise')} value={afterText} />
       <Spacer />
       <Footer items={[t(language, 'slashCommands')]} />
     </Screen>
@@ -808,11 +794,9 @@ function PausedScreen({config, state}: {config: AppConfig; state: AppState}): Re
 function FeedbackScreen({title, body, language}: {title: string; body: string; language: Language}): React.ReactElement {
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold>{title}</Text>
       <Spacer />
-      <Text>{body}</Text>
+      <Text dimColor>{body}</Text>
       <Spacer />
       <Footer items={[t(language, 'enterReturn'), t(language, 'qQuit')]} />
     </Screen>
@@ -822,8 +806,6 @@ function FeedbackScreen({title, body, language}: {title: string; body: string; l
 function HelpScreen({language}: {language: Language}): React.ReactElement {
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold>{t(language, 'help')}</Text>
       <Spacer />
       <Text>Enter   {language === 'zh-CN' ? '完成当前任务或确认选择' : 'Done current task or confirm'}</Text>
@@ -834,8 +816,8 @@ function HelpScreen({language}: {language: Language}): React.ReactElement {
       <Text>{t(language, 'helpQ')}</Text>
       <Text>{t(language, 'helpToggle')}</Text>
       <Spacer />
-      <Text>{t(language, 'cmdStart')}</Text>
-      <Text>{t(language, 'cmdConfig')}</Text>
+      <Text dimColor>{t(language, 'cmdStart')}</Text>
+      <Text dimColor>{t(language, 'cmdConfig')}</Text>
       <Spacer />
       <Footer items={[t(language, 'escBack')]} />
     </Screen>
@@ -845,12 +827,10 @@ function HelpScreen({language}: {language: Language}): React.ReactElement {
 function DataErrorScreen({error, language}: {error: {file: string; reason: string}; language: Language}): React.ReactElement {
   return (
     <Screen>
-      <Text bold>{t(language, 'title')}</Text>
-      <Spacer />
       <Text bold color="red">{t(language, 'dataError')}</Text>
       <Spacer />
       <Text>{t(language, 'errorFile', {file: error.file})}</Text>
-      <Text>{t(language, 'errorReason', {reason: error.reason})}</Text>
+      <Text dimColor>{t(language, 'errorReason', {reason: error.reason})}</Text>
       <Spacer />
       <Footer items={[t(language, 'qQuit')]} />
     </Screen>
@@ -1007,14 +987,12 @@ function ConfigEditor({config, firstRun = false, onAutoSave, onSave, onCancel}: 
   if (saved) {
     return (
       <Screen>
-        <Text bold>{t(language, 'settingsTitle')}</Text>
-        <Spacer />
         <Text bold color="green">{t(language, 'configSaved')}</Text>
         <Spacer />
-        <Text>{t(language, 'sittingReminder')}        {language === 'zh-CN' ? `每 ${draft.sitting.interval_minutes} 分钟` : `every ${draft.sitting.interval_minutes} min`}</Text>
-        <Text>{t(language, 'breakLength')}        {formatDurationMinutes(Math.round(draft.sitting.break_seconds / 60), language)}</Text>
-        <Text>{t(language, 'coreExercise')}        {language === 'zh-CN' ? `每天 ${draft.core.sets_per_day} 组` : `${draft.core.sets_per_day} sets / day`}</Text>
-        <Text>{t(language, 'language')}        {languageLabel(language, draft.general.language)}</Text>
+        <Row label={t(language, 'sittingReminder')} value={language === 'zh-CN' ? `每 ${draft.sitting.interval_minutes} 分钟` : `every ${draft.sitting.interval_minutes} min`} />
+        <Row label={t(language, 'breakLength')} value={formatDurationMinutes(Math.round(draft.sitting.break_seconds / 60), language)} />
+        <Row label={t(language, 'coreExercise')} value={language === 'zh-CN' ? `每天 ${draft.core.sets_per_day} 组` : `${draft.core.sets_per_day} sets / day`} />
+        <Row label={t(language, 'language')} value={languageLabel(language, draft.general.language)} />
         <Spacer />
         <Footer items={[t(language, 'enterMain')]} />
       </Screen>
@@ -1046,14 +1024,17 @@ function ConfigEditor({config, firstRun = false, onAutoSave, onSave, onCancel}: 
       <Text bold>{t(language, 'settingsTitle')}</Text>
       <Spacer />
       {fields.map((field, index) => (
-        <Text key={field.key} color={index === selected ? 'cyan' : undefined}>
-          {index === selected ? '›' : ' '} {field.label.padEnd(language === 'zh-CN' ? 12 : 20)} {field.value}
-        </Text>
+        <ConfigRow
+          key={field.key}
+          label={field.label}
+          value={field.value}
+          selected={index === selected}
+        />
       ))}
       <Spacer />
       {editing && current ? (
         <>
-          <Text>{t(language, 'editPrompt')}</Text>
+          <Text dimColor>{t(language, 'editPrompt')}</Text>
           <Text color="cyan">{editText}</Text>
           {invalid ? <Text color="red">{t(language, 'invalidValue')}</Text> : null}
         </>
@@ -1063,6 +1044,26 @@ function ConfigEditor({config, firstRun = false, onAutoSave, onSave, onCancel}: 
       <Spacer />
       <Footer items={[editing ? t(language, 'enterConfirm') : t(language, 'enterEdit'), t(language, 'arrowsSelect'), t(language, 'escBack'), t(language, 'qQuit')]} />
     </Screen>
+  );
+}
+
+function ConfigRow({label, value, selected}: {label: string; value: string; selected: boolean}): React.ReactElement {
+  const contentWidth = React.useContext(ScreenWidthContext);
+  const indent = 2;
+  const prefix = selected ? '›' : ' ';
+  const labelWidth = stringWidth(label);
+  const valueWidth = stringWidth(value);
+  const dotsAvailable = contentWidth - indent - 2 - labelWidth - valueWidth - 2;
+  const dotsCount = Math.max(2, dotsAvailable);
+  const indentText = ' '.repeat(indent);
+  const color = selected ? 'cyan' : undefined;
+
+  return (
+    <Box>
+      <Text color={color}>{indentText}{prefix} {label} </Text>
+      <Text dimColor>{'·'.repeat(dotsCount)}</Text>
+      <Text color={color}> {value}</Text>
+    </Box>
   );
 }
 
@@ -1193,22 +1194,30 @@ function isTime(value: string): boolean {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
-function Screen({children}: {children: React.ReactNode}): React.ReactElement {
+const SCREEN_CONTENT_MAX = 84;
+const SCREEN_RULE_MAX = 96;
+const STATUS_MAX_DISPLAY_WIDTH = 8;
+const ScreenWidthContext = React.createContext<number>(SCREEN_CONTENT_MAX);
+
+function Screen({children, status}: {children: React.ReactNode; status?: string}): React.ReactElement {
   const {columns, rows} = useWindowSize();
   const width = Math.max(40, columns);
   const height = Math.max(18, rows);
-  const horizontalPadding = width < 64 ? 2 : 4;
+  const horizontalPadding = 2;
   const availableWidth = Math.max(36, width - horizontalPadding * 2);
-  const ruleWidth = Math.min(96, availableWidth);
-  const contentWidth = Math.min(84, availableWidth);
+  const ruleWidth = Math.min(SCREEN_RULE_MAX, availableWidth);
+  const contentWidth = Math.min(SCREEN_CONTENT_MAX, availableWidth);
+  const ruleStatus = status && stringWidth(status) <= STATUS_MAX_DISPLAY_WIDTH ? status : undefined;
 
   return (
     <Box flexDirection="column" width={width} height={height} paddingX={horizontalPadding}>
       <Box width={ruleWidth}>
-        <Text dimColor>{topRule(ruleWidth)}</Text>
+        <Text dimColor>{topRule(ruleWidth, ruleStatus)}</Text>
       </Box>
       <Box flexDirection="column" width={contentWidth} flexGrow={1} justifyContent="flex-end" paddingBottom={1}>
-        <Box flexDirection="column">{children}</Box>
+        <ScreenWidthContext.Provider value={contentWidth}>
+          <Box flexDirection="column">{children}</Box>
+        </ScreenWidthContext.Provider>
       </Box>
       <Box width={ruleWidth}>
         <Text dimColor>{bottomRule(ruleWidth)}</Text>
@@ -1222,12 +1231,29 @@ function Spacer(): React.ReactElement {
 }
 
 function Footer({items}: {items: string[]}): React.ReactElement {
-  return <Text dimColor>{items.join('   ')}</Text>;
+  return <Text dimColor>{items.join('  ·  ')}</Text>;
 }
 
-function progressBar(done: number, total: number, width = 10): string {
+function Row({label, value, indent = 2}: {label: string; value: string; indent?: number}): React.ReactElement {
+  const contentWidth = React.useContext(ScreenWidthContext);
+  const labelWidth = stringWidth(label);
+  const valueWidth = stringWidth(value);
+  const dotsAvailable = contentWidth - indent - labelWidth - valueWidth - 2;
+  const dotsCount = Math.max(2, dotsAvailable);
+  const indentText = ' '.repeat(indent);
+
+  return (
+    <Box>
+      <Text>{indentText}{label} </Text>
+      <Text dimColor>{'·'.repeat(dotsCount)}</Text>
+      <Text> {value}</Text>
+    </Box>
+  );
+}
+
+function progressBar(done: number, total: number, width = 28): string {
   const filled = total <= 0 ? 0 : Math.max(0, Math.min(width, Math.round((done / total) * width)));
-  return `${'█'.repeat(filled)}${'░'.repeat(width - filled)}`;
+  return `${'█'.repeat(filled)}${' '.repeat(width - filled)}`;
 }
 
 function loadingIcon(frame: number): string {
@@ -1351,17 +1377,30 @@ function coreOverallProgress(
   };
 }
 
-function topRule(width: number): string {
-  return fillLine('CoderCare', `${formatClock(new Date())} local`, width);
+function topRule(width: number, status?: string): string {
+  const left = 'CoderCare';
+  const right = formatClock(new Date());
+  if (!status) return fillLine(left, right, width);
+  return fillThreeSection(left, `· ${status}`, right, width);
 }
 
 function bottomRule(width: number): string {
-  return fillLine('while (focus) { breathe(); }', 'esc/q', width);
+  return '─'.repeat(width);
 }
 
 function fillLine(left: string, right: string, width: number): string {
   const gap = Math.max(1, width - stringWidth(left) - stringWidth(right) - 4);
   return `${left} ${'─'.repeat(gap)} ${right}`;
+}
+
+function fillThreeSection(left: string, middle: string, right: string, width: number): string {
+  const leftW = stringWidth(left);
+  const middleW = stringWidth(middle);
+  const rightW = stringWidth(right);
+  const remaining = Math.max(2, width - leftW - middleW - rightW - 6);
+  const leftGap = Math.max(1, Math.floor(remaining / 2));
+  const rightGap = Math.max(1, remaining - leftGap);
+  return `${left} ${'─'.repeat(leftGap)} ${middle} ${'─'.repeat(rightGap)} ${right}`;
 }
 
 function formatNext(language: Language, minutes: number): string {
